@@ -99,6 +99,14 @@
     return url.toString();
   }
 
+  function buildKreditUrl(base) {
+    var url = new URL(base);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("view", "kredit");
+    return url.toString();
+  }
+
   function createQrSvg(text, size) {
     var qr = window.qrcode(0, "M");
     qr.addData(text);
@@ -111,6 +119,60 @@
     });
   }
 
+  function downloadQrPng(svg, filename) {
+    if (!svg) return;
+
+    var size = 900;
+    var clone = svg.cloneNode(true);
+    clone.setAttribute("width", String(size));
+    clone.setAttribute("height", String(size));
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+    var xml = new XMLSerializer().serializeToString(clone);
+    var image = new Image();
+
+    image.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      var context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, size, size);
+      context.drawImage(image, 0, 0, size, size);
+
+      var triggerDownload = function (href) {
+        var link = document.createElement("a");
+        link.href = href;
+        link.download = filename + ".png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      };
+
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            triggerDownload(canvas.toDataURL("image/png"));
+            return;
+          }
+          var url = URL.createObjectURL(blob);
+          triggerDownload(url);
+          window.setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+        }, "image/png");
+      } else {
+        triggerDownload(canvas.toDataURL("image/png"));
+      }
+    };
+
+    image.onerror = function () {
+      window.alert("Gagal membuat berkas PNG. Silakan coba lagi.");
+    };
+
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  }
+
   function parseRoute() {
     var params = new URLSearchParams(window.location.search);
     var view = params.get("view");
@@ -121,6 +183,7 @@
     }
     if (view === "papan") return { name: "papan" };
     if (view === "cetak") return { name: "cetak" };
+    if (view === "kredit") return { name: "kredit" };
     return { name: "opening" };
   }
 
@@ -137,6 +200,7 @@
       if (name === "opening") active = href === "./";
       if (name === "papan") active = href.indexOf("papan") !== -1;
       if (name === "cetak") active = href.indexOf("cetak") !== -1;
+      if (name === "kredit") active = href.indexOf("kredit") !== -1;
       if (active) {
         navLinks[j].setAttribute("aria-current", "page");
       } else {
@@ -224,10 +288,6 @@
       + "<span class=\"draw-count\">" + label + " " + position + " &middot; Petak " + pad(petak.nomor) + "</span>"
       + "</div>"
       + "<div class=\"draw-body\">" + body + "</div>"
-      + "<div class=\"draw-foot\">"
-      + "<button class=\"btn btn-primary\" type=\"button\" id=\"redrawBtn\">Acak Kartu Lain</button>"
-      + "<span class=\"draw-hint\">Setiap kali diacak, kamu bisa mendapat materi atau soal yang berbeda.</span>"
-      + "</div>"
       + "</article>";
   }
 
@@ -237,10 +297,6 @@
     var isMateri = card.type === "materi";
 
     stage.innerHTML = drawCardSkeleton(petak, card);
-
-    $("#redrawBtn").addEventListener("click", function () {
-      renderCard(petak);
-    });
 
     if (!isMateri) {
       var soal = petak.soal[card.index];
@@ -388,6 +444,17 @@
     $("#printBtn").addEventListener("click", function () {
       window.print();
     });
+
+    $("#qrGrid").addEventListener("click", function (event) {
+      var button = event.target && event.target.closest
+        ? event.target.closest(".qr-download")
+        : null;
+      if (!button) return;
+
+      var card = button.closest(".qr-card");
+      var svg = card ? card.querySelector(".qr-code svg") : null;
+      downloadQrPng(svg, button.getAttribute("data-file") || "barcode");
+    });
   }
 
   function setBaseNote(text, isError) {
@@ -434,8 +501,38 @@
         + qr
         + "<p class=\"qr-card-foot\">Petak " + petak.nomor + " &middot; 2 materi &amp; 2 soal</p>"
         + "<p class=\"qr-card-url\" title=\"" + escapeHtml(target) + "\">" + escapeHtml(target || "belum ada alamat") + "</p>"
+        + (validBase
+          ? "<button class=\"btn btn-soft qr-download no-print\" type=\"button\" data-file=\"barcode-petak-" + pad(petak.nomor) + "\">Unduh PNG</button>"
+          : "")
         + "</article>";
     });
+
+    var creditQr = "";
+    var creditTarget = "";
+
+    if (validBase) {
+      creditTarget = buildKreditUrl(base);
+      try {
+        creditQr = "<div class=\"qr-code\">" + createQrSvg(creditTarget, 3) + "</div>";
+      } catch (error) {
+        creditQr = "<div class=\"qr-code qr-error\">Barcode gagal dibuat</div>";
+      }
+    } else {
+      creditQr = "<div class=\"qr-code qr-placeholder\">Atur alamat web</div>";
+    }
+
+    html += "<article class=\"qr-card qr-card-kredit\">"
+      + "<div class=\"qr-card-head\">"
+      + "<span class=\"qr-no qr-no-kredit\">K</span>"
+      + "<span class=\"qr-theme\">Kredit &amp; Pengantar</span>"
+      + "</div>"
+      + creditQr
+      + "<p class=\"qr-card-foot\">Kredit &middot; Producer &amp; Developer</p>"
+      + "<p class=\"qr-card-url\" title=\"" + escapeHtml(creditTarget) + "\">" + escapeHtml(creditTarget || "belum ada alamat") + "</p>"
+      + (validBase
+        ? "<button class=\"btn btn-soft qr-download no-print\" type=\"button\" data-file=\"barcode-kredit\">Unduh PNG</button>"
+        : "")
+      + "</article>";
 
     grid.innerHTML = html;
   }
@@ -464,6 +561,9 @@
       setView("cetak");
       document.title = "Cetak Barcode - Ular Tangga Ekologi";
       initPrintBase();
+    } else if (route.name === "kredit") {
+      setView("kredit");
+      document.title = "Kredit & Pengantar - Ular Tangga Ekologi";
     } else {
       setView("opening");
       document.title = "Ular Tangga Ekologi";

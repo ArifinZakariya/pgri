@@ -967,23 +967,6 @@ main {
   color: var(--red-dark);
 }
 
-.draw-foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.9rem 1rem;
-  padding: 1.1rem 1.5rem 1.35rem;
-  border-top: 1px dashed var(--line);
-  background: rgba(247, 241, 227, 0.5);
-}
-
-.draw-hint {
-  max-width: 36ch;
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
 .petak-side {
   display: grid;
   gap: 1rem;
@@ -1134,6 +1117,81 @@ main {
   flex: 1 1 130px;
   padding: 0.7em 0.8em;
   font-size: 0.8rem;
+}
+
+.kredit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.kredit-main {
+  display: grid;
+  gap: 1rem;
+}
+
+.kredit-card {
+  padding: clamp(1.3rem, 2.4vw, 1.9rem);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 24px 40px -36px rgba(23, 51, 39, 0.6);
+}
+
+.kredit-card h2 {
+  margin: 0 0 0.85rem;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+  letter-spacing: -0.01em;
+}
+
+.kredit-card p {
+  margin: 0 0 0.9rem;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.kredit-card p:last-child {
+  margin-bottom: 0;
+}
+
+.kredit-harapan {
+  border-left: 6px solid var(--gold);
+  background: linear-gradient(158deg, #fffdf8 0%, #fdf6e8 100%);
+}
+
+.kredit-credits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.credit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(158deg, #fffdf8 0%, #eef7f1 100%);
+  box-shadow: 0 18px 30px -32px rgba(23, 51, 39, 0.55);
+}
+
+.credit-role {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-dark);
+}
+
+.credit-item strong {
+  font-family: var(--display);
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
 .print-toolbar {
@@ -1298,6 +1356,17 @@ input[type="url"]:focus {
   background: var(--red);
 }
 
+.qr-no-kredit,
+.qr-card:nth-child(even) .qr-no-kredit {
+  background: var(--gold);
+  color: var(--green-deep);
+}
+
+.qr-card-kredit {
+  border-color: rgba(242, 184, 67, 0.7);
+  background: linear-gradient(158deg, #fffdf8 0%, #fdf6e8 100%);
+}
+
 .qr-theme {
   font-size: 0.71rem;
   font-weight: 700;
@@ -1349,6 +1418,13 @@ input[type="url"]:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #a08f74;
+}
+
+.qr-download {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.5em 0.7em;
+  font-size: 0.72rem;
 }
 
 .print-sheet-foot {
@@ -1404,6 +1480,10 @@ input[type="url"]:focus {
   }
 
   .petak-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .kredit-layout {
     grid-template-columns: 1fr;
   }
 
@@ -1539,6 +1619,10 @@ input[type="url"]:focus {
     grid-template-columns: 1fr;
   }
 
+  .kredit-credits {
+    grid-template-columns: 1fr;
+  }
+
   .card-stage,
   .draw-card {
     min-height: 0;
@@ -1550,18 +1634,6 @@ input[type="url"]:focus {
 
   .draw-body {
     padding: 0.8rem 1rem 1.2rem;
-  }
-
-  .draw-foot {
-    padding: 1rem;
-  }
-
-  .draw-hint {
-    max-width: none;
-  }
-
-  .draw-foot .btn {
-    width: 100%;
   }
 
   .qr-grid {
