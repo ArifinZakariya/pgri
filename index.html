@@ -75,6 +75,11 @@
             <h3>Dapatkan kartu acak</h3>
             <p>Web akan menampilkan salah satu dari 2 materi atau 2 soal pada petak itu secara acak.</p>
           </li>
+          <li>
+            <span class="step-no">04</span>
+            <h3>Bacakan dengan lantang</h3>
+            <p>Jika pemain mendapatkan pertanyaan, ia harus membacakan pertanyaan beserta jawabannya. Jika mendapatkan materi, ia harus membacanya dengan lantang.</p>
+          </li>
         </ol>
       </section>
 
@@ -128,23 +133,10 @@
       <div class="petak-layout">
         <div class="card-stage" id="cardStage" aria-live="polite"></div>
 
-        <aside class="petak-side">
-          <div class="side-card">
-            <h3>Isi Petak <span id="sideNomor">01</span></h3>
-            <div id="petakContents"></div>
-          </div>
-
-          <div class="side-card qr-side">
-            <h3>Barcode Petak Ini</h3>
-            <div class="qr-side-box" id="petakQr"></div>
-            <p class="hint" id="petakQrNote"></p>
-          </div>
-
-          <div class="petak-nav">
-            <a class="btn btn-soft" id="prevPetak" href="?petak=1">&larr; Petak sebelumnya</a>
-            <a class="btn btn-soft" id="nextPetak" href="?petak=2">Petak berikutnya &rarr;</a>
-          </div>
-        </aside>
+        <div class="petak-nav">
+          <a class="btn btn-soft" id="prevPetak" href="?petak=1">&larr; Petak sebelumnya</a>
+          <a class="btn btn-soft" id="nextPetak" href="?petak=2">Petak berikutnya &rarr;</a>
+        </div>
       </div>
     </section>
 
@@ -232,6 +224,19 @@
     <span>Ular Tangga Ekologi</span>
     <span>Media pembelajaran ekologi sekolah dasar &middot; PGRI</span>
   </footer>
+
+  <div class="popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" hidden>
+    <div class="popup-backdrop" data-close-popup></div>
+    <div class="popup-card" id="popupCard">
+      <button class="popup-close" type="button" data-close-popup aria-label="Tutup">&times;</button>
+      <div class="popup-icon" id="popupIcon" aria-hidden="true"></div>
+      <h2 class="popup-title" id="popupTitle"></h2>
+      <div class="popup-body" id="popupBody"></div>
+      <div class="popup-actions">
+        <button class="btn btn-primary" type="button" data-close-popup id="popupOk">Oke</button>
+      </div>
+    </div>
+  </div>
 
   <noscript>
     <p class="noscript">Aktifkan JavaScript untuk menggunakan Ular Tangga Ekologi.</p>

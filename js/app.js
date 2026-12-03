@@ -173,6 +173,148 @@
     image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
   }
 
+  var CORRECT_POPUPS = [
+    {
+      title: "Tepat Sekali!",
+      anim: "anim-pop",
+      message: "Jawabanmu benar. Pertahankan semangat belajarmu!"
+    },
+    {
+      title: "Hebat!",
+      anim: "anim-bounce",
+      message: "Kamu menjawab dengan tepat. Luar biasa!"
+    },
+    {
+      title: "Keren!",
+      anim: "anim-flip",
+      message: "Jawaban benar! Pengetahuanmu makin bertambah."
+    },
+    {
+      title: "Luar Biasa!",
+      anim: "anim-zoom",
+      message: "Tepat sekali. Lanjutkan petualangan ekologimu!"
+    },
+    {
+      title: "Mantap!",
+      anim: "anim-slide",
+      message: "Jawabanmu benar. Terus jaga rasa ingin tahumu!"
+    }
+  ];
+
+  var WRONG_POPUPS = [
+    {
+      title: "Belum Tepat",
+      anim: "anim-shake",
+      message: "Jangan menyerah. Pelajari jawaban yang benar di bawah ini."
+    },
+    {
+      title: "Hampir Benar",
+      anim: "anim-slide",
+      message: "Coba ingat kembali materi yang sudah kamu baca."
+    },
+    {
+      title: "Tetap Semangat",
+      anim: "anim-bounce",
+      message: "Kesalahan adalah bagian dari proses belajar."
+    },
+    {
+      title: "Ayo Coba Lagi",
+      anim: "anim-pop",
+      message: "Baca penjelasan berikut agar kamu makin paham."
+    }
+  ];
+
+  var LEARN_ANIMS = ["anim-pop", "anim-slide", "anim-flip", "anim-bounce"];
+
+  var popupLastFocus = null;
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function popupIconSvg(kind) {
+    if (kind === "correct") {
+      return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+    }
+    if (kind === "wrong") {
+      return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 7l10 10M17 7L7 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>";
+    }
+    return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M8 8h7M8 11.5h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>";
+  }
+
+  function openPopup(options) {
+    var popup = $("#popup");
+    var card = $("#popupCard");
+    if (!popup || !card) return;
+
+    popupLastFocus = document.activeElement;
+    $("#popupTitle").textContent = options.title;
+    $("#popupBody").innerHTML = options.body || "";
+    $("#popupIcon").innerHTML = popupIconSvg(options.tone);
+    $("#popupOk").textContent = options.button || "Oke";
+
+    popup.className = "popup is-" + options.tone;
+    popup.hidden = false;
+    document.body.classList.add("popup-open");
+
+    card.className = "popup-card";
+    void card.offsetWidth;
+    card.className = "popup-card " + (options.anim || "anim-pop");
+
+    $("#popupOk").focus();
+  }
+
+  function closePopup() {
+    var popup = $("#popup");
+    if (!popup || popup.hidden) return;
+    popup.hidden = true;
+    document.body.classList.remove("popup-open");
+    if (popupLastFocus && popupLastFocus.focus) {
+      popupLastFocus.focus();
+    }
+  }
+
+  function initPopup() {
+    var popup = $("#popup");
+    if (!popup) return;
+
+    popup.addEventListener("click", function (event) {
+      var target = event.target;
+      if (target && target.closest && target.closest("[data-close-popup]")) {
+        closePopup();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closePopup();
+    });
+  }
+
+  function showLearnPopup(materi) {
+    openPopup({
+      title: "Mari Belajar",
+      tone: "learn",
+      anim: pickRandom(LEARN_ANIMS),
+      body: "<p>Kamu akan mempelajari <b>" + escapeHtml(materi.judul) + "</b>.</p>"
+        + "<p>Baca materi dengan saksama, lalu uji pemahamanmu lewat soal.</p>"
+    });
+  }
+
+  function showAnswerPopup(isCorrect, soal) {
+    var variant = pickRandom(isCorrect ? CORRECT_POPUPS : WRONG_POPUPS);
+    var letter = String.fromCharCode(65 + soal.jawaban);
+    var answer = letter + ". " + escapeHtml(soal.pilihan[soal.jawaban]);
+
+    openPopup({
+      title: variant.title,
+      tone: isCorrect ? "correct" : "wrong",
+      anim: variant.anim,
+      body: "<p>" + variant.message + "</p>"
+        + "<p class=\"popup-answer\">Jawaban yang benar: <b>" + answer + "</b></p>"
+        + "<p class=\"popup-note\">" + escapeHtml(soal.penjelasan) + "</p>"
+    });
+  }
+
   function parseRoute() {
     var params = new URLSearchParams(window.location.search);
     var view = params.get("view");
@@ -298,7 +440,9 @@
 
     stage.innerHTML = drawCardSkeleton(petak, card);
 
-    if (!isMateri) {
+    if (isMateri) {
+      showLearnPopup(petak.materi[card.index]);
+    } else {
       var soal = petak.soal[card.index];
       var options = Array.prototype.slice.call(stage.querySelectorAll(".option"));
       var answered = false;
@@ -326,56 +470,11 @@
             + escapeHtml(soal.pilihan[soal.jawaban]) + "</b></p>"
             + "<p>" + escapeHtml(soal.penjelasan) + "</p>";
           feedback.hidden = false;
+
+          showAnswerPopup(isCorrect, soal);
         });
       });
     }
-  }
-
-  function renderContents(petak) {
-    var html = "";
-
-    petak.materi.forEach(function (materi, index) {
-      html += "<details class=\"content-item\">"
-        + "<summary><span class=\"mini-tag tag-green\">Materi " + (index + 1) + "</span>"
-        + "<span>" + escapeHtml(materi.judul) + "</span></summary>"
-        + "<p>" + escapeHtml(materi.isi) + "</p>"
-        + "</details>";
-    });
-
-    petak.soal.forEach(function (soal, index) {
-      var choices = soal.pilihan.map(function (pilihan, i) {
-        var marker = String.fromCharCode(65 + i);
-        return "<li" + (i === soal.jawaban ? " class=\"is-answer\"" : "") + ">"
-          + marker + ". " + escapeHtml(pilihan) + "</li>";
-      }).join("");
-
-      html += "<details class=\"content-item\">"
-        + "<summary><span class=\"mini-tag tag-red\">Soal " + (index + 1) + "</span>"
-        + "<span>" + escapeHtml(soal.pertanyaan) + "</span></summary>"
-        + "<ul class=\"choice-list\">" + choices + "</ul>"
-        + "<p class=\"answer-note\">Jawaban: " + String.fromCharCode(65 + soal.jawaban) + ". "
-        + escapeHtml(soal.pilihan[soal.jawaban]) + "</p>"
-        + "<p>" + escapeHtml(soal.penjelasan) + "</p>"
-        + "</details>";
-    });
-
-    $("#petakContents").innerHTML = html;
-  }
-
-  function renderPetakQr(petak) {
-    var box = $("#petakQr");
-    var note = $("#petakQrNote");
-    var base = currentWebBase();
-
-    if (!base) {
-      box.innerHTML = "<span class=\"qr-empty\">QR aktif setelah web dibuka melalui alamat http/https.</span>";
-      note.textContent = "Saat ini web dibuka sebagai file lokal, jadi barcode belum bisa dipindai ponsel.";
-      return;
-    }
-
-    var url = buildPetakUrl(base, petak.nomor);
-    box.innerHTML = createQrSvg(url, 4);
-    note.textContent = "Arahkan kamera ponsel ke barcode untuk membuka petak ini lagi.";
   }
 
   function renderPetak(nomor) {
@@ -387,11 +486,8 @@
 
     $("#petakBadge").textContent = "Petak " + pad(petak.nomor);
     $("#petakTheme").textContent = petak.tema;
-    $("#sideNomor").textContent = pad(petak.nomor);
     document.title = "Petak " + pad(petak.nomor) + " - " + petak.tema + " - Ular Tangga Ekologi";
 
-    renderContents(petak);
-    renderPetakQr(petak);
     renderCard(petak);
 
     var prev = petak.nomor > 1 ? petak.nomor - 1 : DATA.length;
@@ -500,7 +596,6 @@
         + "</div>"
         + qr
         + "<p class=\"qr-card-foot\">Petak " + petak.nomor + " &middot; 2 materi &amp; 2 soal</p>"
-        + "<p class=\"qr-card-url\" title=\"" + escapeHtml(target) + "\">" + escapeHtml(target || "belum ada alamat") + "</p>"
         + (validBase
           ? "<button class=\"btn btn-soft qr-download no-print\" type=\"button\" data-file=\"barcode-petak-" + pad(petak.nomor) + "\">Unduh PNG</button>"
           : "")
@@ -528,7 +623,6 @@
       + "</div>"
       + creditQr
       + "<p class=\"qr-card-foot\">Kredit &middot; Producer &amp; Developer</p>"
-      + "<p class=\"qr-card-url\" title=\"" + escapeHtml(creditTarget) + "\">" + escapeHtml(creditTarget || "belum ada alamat") + "</p>"
       + (validBase
         ? "<button class=\"btn btn-soft qr-download no-print\" type=\"button\" data-file=\"barcode-kredit\">Unduh PNG</button>"
         : "")
@@ -539,6 +633,8 @@
 
   function init() {
     var route = parseRoute();
+
+    initPopup();
 
     if (route.name === "papan") {
       setView("papan");
