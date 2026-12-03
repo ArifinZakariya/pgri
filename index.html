@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d7a45">
+  <meta name="description" content="Ular Tangga Ekologi - media pembelajaran ekologi sekolah dasar. Pindai barcode pada 20 petak untuk mendapatkan materi dan soal secara acak.">
+  <title>Ular Tangga Ekologi</title>
+  <link rel="icon" type="image/png" href="assets/logo-pgri.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">
+      <img src="assets/logo-pgri.png" alt="Logo PGRI">
+      <span class="brand-text">
+        <strong>Ular Tangga Ekologi</strong>
+        <small>Media belajar ekosistem SD</small>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Navigasi utama">
+      <a href="./">Beranda</a>
+      <a href="?view=papan">Papan Petak</a>
+      <a href="?view=cetak">Cetak Barcode</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section class="view" id="view-opening" aria-labelledby="openingTitle">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">PGRI &middot; Media Pembelajaran</span>
+          <h1 id="openingTitle">Ular Tangga <span>Ekologi</span></h1>
+          <p class="hero-lead">
+            Belajar ekosistem sambil bermain! Pindai barcode pada setiap petak
+            untuk mendapatkan materi atau soal ekologi secara acak.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="?view=papan">Mulai Bermain</a>
+            <a class="btn btn-outline-light" href="?view=cetak">Cetak 20 Barcode</a>
+          </div>
+          <ul class="hero-stats">
+            <li><strong>20</strong><span>Petak</span></li>
+            <li><strong>40</strong><span>Materi</span></li>
+            <li><strong>40</strong><span>Soal</span></li>
+          </ul>
+        </div>
+        <div class="hero-logo">
+          <div class="logo-ring">
+            <img src="assets/logo-pgri.png" alt="Logo Persatuan Guru Republik Indonesia">
+          </div>
+          <span class="logo-caption">Persatuan Guru Republik Indonesia</span>
+        </div>
+      </div>
+
+      <section class="how" aria-labelledby="howTitle">
+        <div class="how-head">
+          <span class="section-kicker">Panduan singkat</span>
+          <h2 id="howTitle">Cara Bermain</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-no">01</span>
+            <h3>Cetak &amp; tempel barcode</h3>
+            <p>Cetak 20 barcode, lalu tempelkan pada setiap petak papan ular tangga fisik sesuai nomornya.</p>
+          </li>
+          <li>
+            <span class="step-no">02</span>
+            <h3>Pindai barcode</h3>
+            <p>Saat pemain berhenti di sebuah petak, arahkan kamera ponsel ke barcode petak tersebut.</p>
+          </li>
+          <li>
+            <span class="step-no">03</span>
+            <h3>Dapatkan kartu acak</h3>
+            <p>Web akan menampilkan salah satu dari 2 materi atau 2 soal pada petak itu secara acak.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="opening-cta">
+        <div>
+          <h2>Siap memulai petualangan ekologi?</h2>
+          <p>Setiap petak menyimpan fakta dan tantangan baru tentang alam sekitar kita.</p>
+        </div>
+        <a class="btn btn-primary" href="?view=papan">Buka Papan Petak</a>
+      </section>
+    </section>
+
+    <section class="view" id="view-papan" aria-labelledby="papanTitle">
+      <div class="page-head">
+        <div>
+          <a class="back-link" href="./">&larr; Beranda</a>
+          <h1 id="papanTitle">Papan 20 Petak</h1>
+          <p class="page-lead">Klik petak untuk membuka kartu, atau pindai barcode pada papan fisik. Setiap petak berisi 2 materi dan 2 soal.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-soft" type="button" id="resetVisited">Reset kunjungan</button>
+          <a class="btn btn-primary" href="?view=cetak">Cetak Barcode</a>
+        </div>
+      </div>
+
+      <div class="board-legend">
+        <span class="legend-item"><i class="dot dot-green"></i> Petak sudah dibuka</span>
+        <span class="legend-item"><i class="dot dot-red"></i> Belum dibuka</span>
+        <span class="legend-item legend-hint">Nomor berjalan seperti ular tangga: dari kiri bawah ke kanan, lalu berbalik arah.</span>
+      </div>
+
+      <div class="board" id="board" aria-label="Papan 20 petak ular tangga ekologi"></div>
+    </section>
+
+    <section class="view" id="view-petak" aria-labelledby="petakTheme">
+      <div class="petak-head">
+        <a class="back-link" href="?view=papan">&larr; Papan Petak</a>
+        <div class="petak-head-row">
+          <div>
+            <span class="petak-badge" id="petakBadge">Petak 01</span>
+            <h1 id="petakTheme">Ekosistem</h1>
+            <p class="page-lead">Kartu dipilih secara acak dari petak ini. Acak lagi untuk mendapatkan kartu lainnya.</p>
+          </div>
+          <span class="scan-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Hasil pindai
+          </span>
+        </div>
+      </div>
+
+      <div class="petak-layout">
+        <div class="card-stage" id="cardStage" aria-live="polite"></div>
+
+        <aside class="petak-side">
+          <div class="side-card">
+            <h3>Isi Petak <span id="sideNomor">01</span></h3>
+            <div id="petakContents"></div>
+          </div>
+
+          <div class="side-card qr-side">
+            <h3>Barcode Petak Ini</h3>
+            <div class="qr-side-box" id="petakQr"></div>
+            <p class="hint" id="petakQrNote"></p>
+          </div>
+
+          <div class="petak-nav">
+            <a class="btn btn-soft" id="prevPetak" href="?petak=1">&larr; Petak sebelumnya</a>
+            <a class="btn btn-soft" id="nextPetak" href="?petak=2">Petak berikutnya &rarr;</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-cetak" aria-labelledby="cetakTitle">
+      <div class="page-head no-print">
+        <div>
+          <a class="back-link" href="?view=papan">&larr; Papan Petak</a>
+          <h1 id="cetakTitle">Cetak Barcode 20 Petak</h1>
+          <p class="page-lead">Cetak halaman ini, lalu tempel setiap barcode pada petak papan ular tangga fisik sesuai nomornya.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" type="button" id="printBtn">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="print-toolbar no-print">
+        <label for="baseUrl">Alamat web yang dipakai di dalam barcode</label>
+        <div class="url-row">
+          <input id="baseUrl" type="url" inputmode="url" placeholder="https://alamat-web-anda.com/ular-tangga/">
+          <button class="btn btn-primary" type="button" id="applyBase">Terapkan</button>
+          <button class="btn btn-soft" type="button" id="useCurrent">Pakai alamat saat ini</button>
+        </div>
+        <p class="hint" id="baseNote"></p>
+        <div class="file-warning" id="fileWarning" hidden>
+          <strong>Barcode belum bisa dipakai dari file lokal.</strong>
+          Unggah folder web ini ke hosting (misalnya GitHub Pages atau Netlify), buka lewat alamat
+          <code>https://...</code>, lalu kembali ke halaman ini. Barcode akan otomatis memakai alamat tersebut.
+        </div>
+      </div>
+
+      <div class="print-sheet" id="printSheet">
+        <div class="print-sheet-head">
+          <img src="assets/logo-pgri.png" alt="Logo PGRI">
+          <div>
+            <h2>Ular Tangga Ekologi</h2>
+            <p>Barcode 20 Petak &middot; Pindai untuk mendapatkan materi atau soal secara acak</p>
+          </div>
+          <span class="print-sheet-mark">PGRI</span>
+        </div>
+        <div class="qr-grid" id="qrGrid"></div>
+        <p class="print-sheet-foot">Media pembelajaran ekologi sekolah dasar &middot; Persatuan Guru Republik Indonesia</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <span>Ular Tangga Ekologi</span>
+    <span>Media pembelajaran ekologi sekolah dasar &middot; PGRI</span>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Aktifkan JavaScript untuk menggunakan Ular Tangga Ekologi.</p>
+  </noscript>
+
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
